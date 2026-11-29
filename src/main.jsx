@@ -5,10 +5,12 @@ import { HelmetProvider } from 'react-helmet-async';
 
 import App from './app';
 import { initPostHog } from './utils/posthog';
+import { captureAcquisition } from './utils/acquisition';
 
 // ----------------------------------------------------------------------
 
 initPostHog();
+captureAcquisition();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 

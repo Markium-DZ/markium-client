@@ -10,6 +10,7 @@ import { setSession, isValidToken, jwtDecode } from './utils';
 import { useValues } from 'src/api/utils';
 import showError from 'src/utils/show_error';
 import { success } from 'src/theme/palette';
+import { readAcquisition } from 'src/utils/acquisition';
 import { identifyUser, resetPostHog, captureEvent } from 'src/utils/posthog';
 
 // ----------------------------------------------------------------------
@@ -160,6 +161,10 @@ export function AuthProvider({ children }) {
     const body = { name, phone, password };
     if (turnstileToken) {
       body['cf-turnstile-response'] = turnstileToken;
+    }
+    const acquisition = readAcquisition();
+    if (acquisition) {
+      body.acquisition = acquisition;
     }
 
     const response = await axios.post(endpoints.auth.register, body);
