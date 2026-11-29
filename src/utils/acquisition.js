@@ -7,6 +7,15 @@ const STORAGE_KEY = 'mk_acquisition';
 const TTL_MS = 30 * 24 * 3600 * 1000;
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
 
+// Reading `localStorage` itself throws (SecurityError) when the browser blocks site data — resolve it guarded.
+function defaultStorage() {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function safeGet(storage) {
   try {
     const raw = storage.getItem(STORAGE_KEY);
@@ -29,7 +38,7 @@ function isFresh(entry, now) {
   return Number.isFinite(seen) && now - seen <= TTL_MS;
 }
 
-export function readAcquisition({ storage = globalThis.localStorage, now = Date.now() } = {}) {
+export function readAcquisition({ storage = defaultStorage(), now = Date.now() } = {}) {
   if (!storage) return null;
   const entry = safeGet(storage);
   return entry && isFresh(entry, now) ? entry : null;
@@ -38,7 +47,7 @@ export function readAcquisition({ storage = globalThis.localStorage, now = Date.
 export function captureAcquisition({
   location = globalThis.location,
   referrer = globalThis.document?.referrer ?? '',
-  storage = globalThis.localStorage,
+  storage = defaultStorage(),
   now = Date.now(),
 } = {}) {
   if (!storage || !location || readAcquisition({ storage, now })) return;

@@ -75,3 +75,20 @@ test('survives storage that throws', () => {
   assert.doesNotThrow(() => captureAcquisition({ location: at(REGISTER), referrer: '', storage: broken, now: NOW }));
   assert.equal(readAcquisition({ storage: broken, now: NOW }), null);
 });
+
+test('survives a localStorage getter that throws (site data blocked)', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get() {
+      throw new Error('SecurityError: access denied');
+    },
+  });
+  try {
+    assert.doesNotThrow(() => captureAcquisition({ location: at(REGISTER), referrer: '', now: NOW }));
+    assert.equal(readAcquisition({ now: NOW }), null);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  }
+});
