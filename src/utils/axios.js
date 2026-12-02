@@ -171,6 +171,7 @@ export const endpoints = {
     root: '/attachments',
   },
   analytics: {
+    visits: '/analytics/visits',
     overview: '/analytics/overview',
     traffic: '/analytics/traffic',
     funnel: '/analytics/funnel',
