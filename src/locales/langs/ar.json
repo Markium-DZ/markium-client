@@ -4530,5 +4530,8 @@
   "visits_device_ios": "آيفون",
   "visits_device_android": "أندرويد",
   "visits_device_desktop": "كمبيوتر",
-  "visits_device_other": "أخرى"
+  "visits_device_other": "أخرى",
+  "visits_error": "تعذر تحميل الزيارات. حاول مرة أخرى.",
+  "visits_retry": "إعادة المحاولة",
+  "visits_last_update": "آخر تحديث:"
 }

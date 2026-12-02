@@ -4128,5 +4128,8 @@
   "visits_device_ios": "iPhone",
   "visits_device_android": "Android",
   "visits_device_desktop": "Ordinateur",
-  "visits_device_other": "Autre"
+  "visits_device_other": "Autre",
+  "visits_error": "Impossible de charger les visites. Réessayez.",
+  "visits_retry": "Réessayer",
+  "visits_last_update": "Dernière mise à jour :"
 }

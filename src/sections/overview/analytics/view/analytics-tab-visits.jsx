@@ -1,10 +1,13 @@
 import PropTypes from 'prop-types';
 
 import Card from '@mui/material/Card';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
 import Grid from '@mui/material/Unstable_Grid2';
 import CardHeader from '@mui/material/CardHeader';
 
 import { fNumber } from 'src/utils/format-number';
+import { fDateTime } from 'src/utils/format-time';
 
 import { useTranslate } from 'src/locales';
 import { useGetVisitStats } from 'src/api/analytics';
@@ -22,11 +25,34 @@ import AnalyticsConversionRates from '../analytics-conversion-rates';
 // Basic statistics, every plan: read from the server's visit log, updated every hour.
 export default function AnalyticsTabVisits({ dateFrom }) {
   const { t } = useTranslate();
-  const { visitStats: s, visitStatsLoading: loading } = useGetVisitStats(dateFrom);
+  const {
+    visitStats: s,
+    visitStatsLoading: loading,
+    visitStatsError: error,
+    visitStatsMutate: retry,
+  } = useGetVisitStats(dateFrom);
 
   const totals = s?.totals || {};
   const daily = s?.daily || [];
   const label = (prefix, value) => t(`${prefix}_${value}`);
+  // While loading, cards show a dash rather than 0: "nobody visited" must never be shown by mistake.
+  const count = (value) => (loading || !s ? undefined : value || 0);
+  const show = (value) => (value === undefined ? '—' : fNumber(value) || '0');
+
+  if (error && !s) {
+    return (
+      <Alert
+        severity="error"
+        action={
+          <Button color="inherit" size="small" onClick={() => retry()}>
+            {t('visits_retry')}
+          </Button>
+        }
+      >
+        {t('visits_error')}
+      </Alert>
+    );
+  }
 
   return (
     <Grid container spacing={3}>
@@ -34,7 +60,8 @@ export default function AnalyticsTabVisits({ dateFrom }) {
         <AnalyticsWidgetSummary
           title={t('visits_total')}
           description={t('visits_total_desc')}
-          total={totals.visits || 0}
+          formatter={show}
+          total={count(totals.visits)}
           icon={<Iconify icon="solar:shop-2-bold-duotone" width={32} />}
         />
       </Grid>
@@ -42,7 +69,8 @@ export default function AnalyticsTabVisits({ dateFrom }) {
         <AnalyticsWidgetSummary
           title={t('visits_visitors')}
           description={t('visits_visitors_desc')}
-          total={totals.visitors || 0}
+          formatter={show}
+          total={count(totals.visitors)}
           color="info"
           icon={<Iconify icon="solar:users-group-rounded-bold-duotone" width={32} />}
         />
@@ -51,7 +79,8 @@ export default function AnalyticsTabVisits({ dateFrom }) {
         <AnalyticsWidgetSummary
           title={t('visits_product_views')}
           description={t('visits_product_views_desc')}
-          total={totals.product_views || 0}
+          formatter={show}
+          total={count(totals.product_views)}
           color="warning"
           icon={<Iconify icon="solar:eye-bold-duotone" width={32} />}
         />
@@ -60,7 +89,8 @@ export default function AnalyticsTabVisits({ dateFrom }) {
         <AnalyticsWidgetSummary
           title={t('visits_orders')}
           description={t('visits_orders_desc')}
-          total={totals.orders || 0}
+          formatter={show}
+          total={count(totals.orders)}
           color="success"
           icon={<Iconify icon="solar:cart-large-4-bold-duotone" width={32} />}
         />
@@ -68,7 +98,14 @@ export default function AnalyticsTabVisits({ dateFrom }) {
 
       <Grid xs={12}>
         <Card>
-          <CardHeader title={t('visits_daily')} subheader={t('visits_daily_desc')} />
+          <CardHeader
+            title={t('visits_daily')}
+            subheader={
+              s?.last_import_at
+                ? `${t('visits_daily_desc')} · ${t('visits_last_update')} ${fDateTime(s.last_import_at)}`
+                : t('visits_daily_desc')
+            }
+          />
           <AnalyticsWebsiteVisits
             loading={loading}
             chart={{
