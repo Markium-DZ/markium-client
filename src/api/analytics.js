@@ -611,3 +611,27 @@ export async function downloadAnalyticsExport(dateFrom = '-30d') {
   link.click();
   URL.revokeObjectURL(link.href);
 }
+
+// ----------------------------------------------------------------------
+
+/**
+ * Basic visit statistics for the merchant's store, every plan (server visit log, not PostHog).
+ * Updated hourly. A visit is one opening of the store; product views are counted apart.
+ * @param {string} dateFrom - Date range: -1d, -7d, -14d, -30d, -90d (default: -30d)
+ */
+export function useGetVisitStats(dateFrom = '-30d') {
+  const params = new URLSearchParams({ date_from: dateFrom || '-30d' });
+  const url = `${endpoints.analytics.visits}?${params.toString()}`;
+
+  const { data, isLoading, error, mutate } = useSWR(url, fetcher, options);
+
+  return useMemo(
+    () => ({
+      visitStats: data?.data || null,
+      visitStatsLoading: isLoading,
+      visitStatsError: error,
+      visitStatsMutate: mutate,
+    }),
+    [data, error, isLoading, mutate]
+  );
+}

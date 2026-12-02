@@ -25,6 +25,7 @@ import {
   DATE_RANGE_OPTIONS,
 } from 'src/api/analytics';
 
+import AnalyticsTabVisits from './analytics-tab-visits';
 import AnalyticsTabOverview from './analytics-tab-overview';
 import AnalyticsTabTraffic from './analytics-tab-traffic';
 import AnalyticsTabProducts from './analytics-tab-products';
@@ -42,6 +43,7 @@ const DATE_RANGE_LABELS = {
 };
 
 const TABS = [
+  { value: 'visits', labelKey: 'analytics_group_visits', icon: 'solar:shop-2-bold-duotone' },
   { value: 'overview', labelKey: 'analytics_group_overview', icon: 'solar:chart-square-bold-duotone' },
   { value: 'traffic', labelKey: 'analytics_group_traffic', icon: 'solar:users-group-rounded-bold-duotone' },
   { value: 'products', labelKey: 'analytics_group_products', icon: 'solar:bag-4-bold-duotone' },
@@ -83,7 +85,7 @@ export default function OverviewAnalyticsView() {
   } = useGetAnalyticsCapabilities();
 
   const [dateFrom, setDateFrom] = useState('-30d');
-  const [currentTab, setCurrentTab] = useState('overview');
+  const [currentTab, setCurrentTab] = useState('visits');
   const [swipeDirection, setSwipeDirection] = useState(0);
 
   const tabIndex = TABS.findIndex((tab) => tab.value === currentTab);
@@ -147,6 +149,8 @@ export default function OverviewAnalyticsView() {
 
   const renderTabContent = () => {
     switch (currentTab) {
+      case 'visits':
+        return <AnalyticsTabVisits dateFrom={dateFrom} />;
       case 'overview':
         return <AnalyticsTabOverview dateFrom={dateFrom} />;
       case 'traffic':
